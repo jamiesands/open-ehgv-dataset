@@ -1,0 +1,7 @@
+# never publish
+config.yaml
+raw/
+private/
+*.jsonl
+.env
+__pycache__/

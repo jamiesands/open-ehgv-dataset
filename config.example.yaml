@@ -1,0 +1,54 @@
+# Copy to config.yaml (never committed) and fill in your own values.
+out_dir: "."            # data/ and web/ are written here
+raw_dir: raw            # raw extracts (never committed)
+private_dir: private    # unblurred trace for QA and build notes (never committed)
+
+window:
+  start_utc: "2026-11-23T00:00:00Z"
+  end_utc: "2026-12-05T00:00:00Z"
+
+depot:
+  lat_lon: [52.0000, 0.0000]   # published exactly, so use the public site address
+  radius_m: 600
+
+blur_radius_m: 500             # points this close to an away stop are moved to the H3 cell centre
+h3_resolution: 7
+
+trucks:
+  - truck_id: A
+    registration: AB12CDE      # as used in the raw rFMS file names
+    vin: VF6XXXXXXXXXXXXXX
+    charger_registration: "AB12 CDE"   # as it appears in the charger export
+    # counters_reliable_from_utc: "2026-12-03T00:00:00Z"        # optional
+    # battery_signals_reliable_from_utc: "2026-12-02T19:00:00Z" # optional
+    public:
+      vehicle_type: "tractor unit (articulated, 4x2)"
+      make: "Make"
+      model: "Model"
+      gross_combination_weight_t: 42
+      battery_nominal_kwh: 540
+      depot: "Town, County"
+      duty: "What the truck does"
+      energy_counters: "reliable for the whole window"
+
+charger:
+  intervals_file: voltempo_intervals_30min.xlsx   # DepotCharge Sessions > Custom dates > 30 min > Energy intervals
+
+tms:
+  daily_file: qargo_daily.json   # see docs/tms_daily_format.md
+
+tariff:
+  night_p: 17.0
+  day_p: 24.0
+  night_start: 0
+  night_end: 7
+  standing_charge_p_per_day: null
+  capacity_charge_p_per_kva_day: null
+  charger_night_p: null
+  charger_day_p: null
+  notes: ""
+
+day_notes:
+  - truck_id: A
+    date: "2026-11-30"
+    note: "Known issue on this day"

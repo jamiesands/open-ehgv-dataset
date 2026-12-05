@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it as below."
+title: "TwentyForty Open eHGV Dataset, v1: two battery-electric trucks, 23 November to 4 December 2026"
+type: dataset
+authors:
+  - name: "TwentyForty"
+version: "1.0"
+date-released: "2026-12-05"
+license: CC-BY-4.0
+url: "https://twentyforty.uk"
+keywords:
+  - electric truck
+  - eHGV
+  - battery electric vehicle
+  - freight
+  - charging
+  - telematics
+  - UK
+abstract: "Twelve days of operating data from two battery-electric trucks (a 42 t artic tractor and a rigid) in UK pallet network service: GPS, battery state of charge, charging, energy counters, stops, daily job totals and the depot tariff. Operator partner: Welch Group."
