@@ -472,13 +472,15 @@ for name, df in tables.items():
 
 # ---------- web JSON (for the site build) ----------
 def rec(df): return json.loads(df.to_json(orient="records"))
+def rows(df):  # list-of-lists with NaN as null, so browsers can JSON.parse it
+    return [[None if (isinstance(v, float) and v != v) else v for v in r] for r in df.values.tolist()]
 for tid in ["A", "B"]:
     p = pos_out[pos_out.truck_id == tid]
-    json.dump({"truck_id": tid, "points": p[["timestamp_utc", "lat", "lon", "speed_kmh", "location_precision"]].values.tolist(),
+    json.dump({"truck_id": tid, "points": rows(p[["timestamp_utc", "lat", "lon", "speed_kmh", "location_precision"]]),
                "columns": ["timestamp_utc", "lat", "lon", "speed_kmh", "location_precision"]},
               open(f"{WEB}/route_{tid}.json", "w"), separators=(",", ":"))
     s = st_out[(st_out.truck_id == tid) & st_out.soc_pct.notna()]
-    json.dump({"truck_id": tid, "points": s[["timestamp_utc", "soc_pct", "charging_power_kw", "speed_kmh"]].values.tolist(),
+    json.dump({"truck_id": tid, "points": rows(s[["timestamp_utc", "soc_pct", "charging_power_kw", "speed_kmh"]]),
                "columns": ["timestamp_utc", "soc_pct", "charging_power_kw", "speed_kmh"]},
               open(f"{WEB}/battery_{tid}.json", "w"), separators=(",", ":"))
 json.dump(rec(daily), open(f"{WEB}/daily_summary.json", "w"), indent=1)
@@ -489,6 +491,6 @@ json.dump(rec(stops_out), open(f"{WEB}/stops.json", "w"), indent=1)
 curves = {}
 for r in ses.itertuples():
     s = st[(st.truck_id == r.truck_id) & (st.ts >= r.start_utc) & (st.ts <= r.end_utc + pd.Timedelta(minutes=5))]
-    curves[r.session_id] = s[["timestamp_utc", "soc_pct", "charging_power_kw"]].values.tolist()
-json.dump(curves, open(f"{WEB}/charge_curves.json", "w"), separators=(",", ":"))
+    curves[r.session_id] = rows(s[["timestamp_utc", "soc_pct", "charging_power_kw"]])
+json.dump(curves, open(f"{WEB}/charge_curves.json", "w"), separators=(",", ":"), allow_nan=False)
 json.dump(dict(capacity_est=cap, window=[str(START), str(END)]), open(f"{PRIVATE}/build_meta.json", "w"))
