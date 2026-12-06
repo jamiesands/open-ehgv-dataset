@@ -1,4 +1,4 @@
-# QA checks, v1 build
+# QA checks, v1.1 build
 
 Run on the published files after anonymisation.
 
@@ -52,7 +52,7 @@ Run on the published files after anonymisation.
 | A-C014       |          512.8 |            39   |         100   |                   185 |            3.03 |
 | B-C001       |           30.5 |            63.6 |         100   |                    76 |            2.09 |
 | B-C002       |          206.3 |            39.2 |          40   |                     6 |            7.5  |
-| B-C003       |            7.2 |            39.2 |          96.8 |                   122 |            2.12 |
+| B-C003       |           54.8 |            38.8 |          96.8 |                   122 |            2.1  |
 | B-C004       |           34.5 |            54   |          92   |                    80 |            2.11 |
 
 ## TMS and telematics disagree
@@ -63,38 +63,63 @@ Run on the published files after anonymisation.
 
 ## Privacy
 - Driver or VIN columns present: none
-- Positions published exact on road: 1699 of 7067; snapped to H3 cell centres near away stops: 3190
+- Positions published exact on road: 1699 of 7023; snapped to H3 cell centres near away stops: 3173
 - Away stops published as cell centres only: 200
 
+## Charger-metered vs truck-received energy
+Median difference: 2.36%
+
+| session_id   |   truck_session_min |   charger_kwh |   truck_kwh |   charger_over_truck_pct |
+|:-------------|--------------------:|--------------:|------------:|-------------------------:|
+| A-C001       |                87.1 |          65.5 |          64 |                      2.4 |
+| A-C002       |                18.2 |          70.2 |          69 |                      1.8 |
+| A-C003       |               215.4 |          16.7 |          15 |                     11.6 |
+| A-C004       |               144.3 |         300.7 |         296 |                      1.6 |
+| A-C005       |               340.7 |          58.3 |          57 |                      2.3 |
+| A-C006       |                63.9 |         226.2 |         223 |                      1.4 |
+| A-C007       |                 9   |          47.2 |          25 |                     88.8 |
+| A-C008       |                64.4 |         227.8 |         220 |                      3.5 |
+| A-C009       |                43.9 |         157.5 |         148 |                      6.4 |
+| A-C010       |                14   |          55.7 |          53 |                      5.1 |
+| A-C011       |               495.2 |         217.4 |         176 |                     23.5 |
+| A-C012       |               415.9 |          21.4 |          22 |                     -2.7 |
+| A-C013       |                30.5 |         118.2 |         116 |                      1.9 |
+| A-C014       |               512.8 |         226.7 |         185 |                     22.5 |
+| B-C001       |                30.5 |          78.4 |          76 |                      3.1 |
+| B-C002       |               206.3 |           5.6 |           6 |                     -6   |
+| B-C003       |                54.8 |         124.9 |         122 |                      2.3 |
+| B-C004       |                34.5 |          81.7 |          80 |                      2.1 |
+
+## Charger cost: as reported vs priced by when energy flowed
+Total reported £711.56, priced by interval £675.65. Sessions differing by more than £1:
+
+| charger_session_id   |   plugged_min | smart_charging   |   energy_delivered_kwh |   night_energy_share |   charger_reported_cost_gbp |   interval_cost_gbp |   diff_gbp |
+|:---------------------|--------------:|:-----------------|-----------------------:|---------------------:|----------------------------:|--------------------:|-----------:|
+| A-V010               |         267.5 | False            |                226.216 |                1     |                       43.53 |               38.37 |       5.16 |
+| A-V012               |        1165.8 | True             |                227.776 |                0.016 |                       48.71 |               54.11 |      -5.4  |
+| A-V013               |         928.2 | True             |                157.536 |                0.043 |                       32.68 |               37.14 |      -4.46 |
+| A-V015               |        1201.6 | True             |                217.446 |                0.875 |                       46.65 |               38.76 |       7.89 |
+| A-V020               |        1832.2 | True             |                226.692 |                0.866 |                       50.38 |               40.55 |       9.83 |
+| B-V002               |         484.9 | True             |                169.481 |                0.974 |                       30.31 |               29.04 |       1.27 |
+| B-V004               |         250.9 | True             |                194.755 |                0.997 |                       36.36 |               33.07 |       3.29 |
+| B-V005               |         888   | True             |                184.513 |                0.67  |                       38.01 |               35.5  |       2.51 |
+| B-V009               |         445.5 | True             |                183.247 |                1     |                       38.21 |               31.08 |       7.13 |
+| B-V010               |         868.4 | True             |                195.593 |                0.709 |                       40.14 |               37.1  |       3.04 |
+| B-V012               |         985.6 | True             |                166.427 |                0.796 |                       34.82 |               30.57 |       4.25 |
+
+## Interval energy adds up to session energy
+Largest difference: 0.002 kWh
+
+## Duplicates
+- Exact duplicate rows: positions 0, vehicle_status 0
+- Rows sharing a truck and timestamp with another row (different trigger, kept): positions 140, vehicle_status 305
+
 ## Row counts
-- positions: 7067
-- vehicle_status: 8648
+- positions: 7023
+- vehicle_status: 8605
 - energy_counters: 1434
 - stops: 229
 - charging_sessions: 18
+- charger_sessions: 37
+- charger_intervals: 223
 - daily_summary: 24
-
-## Charger-metered vs truck-received energy (matched sessions)
-| session_id   |   duration_min |   energy_received_kwh |   energy_delivered_kwh |   charger_vs_truck_pct |
-|:-------------|---------------:|----------------------:|-----------------------:|-----------------------:|
-| A-C001       |           87.1 |                    64 |                 65.524 |                    2.4 |
-| A-C002       |           18.2 |                    69 |                 70.22  |                    1.8 |
-| A-C003       |          215.4 |                    15 |                 16.74  |                   11.6 |
-| A-C004       |          144.3 |                   296 |                300.68  |                    1.6 |
-| A-C005       |          340.7 |                    57 |                 58.285 |                    2.3 |
-| A-C006       |           63.9 |                   223 |                226.216 |                    1.4 |
-| A-C007       |            9   |                    25 |                 47.194 |                   88.8 |
-| A-C008       |           64.4 |                   220 |                227.776 |                    3.5 |
-| A-C009       |           43.9 |                   148 |                157.536 |                    6.4 |
-| A-C010       |           14   |                    53 |                 55.719 |                    5.1 |
-| A-C011       |          495.2 |                   176 |                217.446 |                   23.5 |
-| A-C012       |          415.9 |                    22 |                 21.416 |                   -2.7 |
-| A-C013       |           30.5 |                   116 |                118.197 |                    1.9 |
-| A-C014       |          512.8 |                   185 |                226.692 |                   22.5 |
-| B-C001       |           30.5 |                    76 |                 78.357 |                    3.1 |
-| B-C002       |          206.3 |                     6 |                  5.64  |                   -6   |
-| B-C003       |            7.2 |                   122 |                124.863 |                    2.3 |
-| B-C004       |           34.5 |                    80 |                 81.696 |                    2.1 |
-
-## Hub interval energy vs session totals
-Sum of `charger_intervals` per session equals the charger's session energy to within rounding; whole-hub intervals total 6,373 kWh over the window.

@@ -91,7 +91,9 @@ for reg, tid in TRUCKS.items():
 def frame(rows):
     df = pd.DataFrame(rows)
     df["ts"] = pd.to_datetime(df["timestamp_utc"], utc=True)
-    df = df[(df.ts >= START) & (df.ts < END)].drop_duplicates().sort_values(["truck_id", "ts"]).reset_index(drop=True)
+    df = df[(df.ts >= START) & (df.ts < END)].copy()
+    df["timestamp_utc"] = df.ts.dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    df = df.drop_duplicates().sort_values(["truck_id", "ts"]).reset_index(drop=True)
     return df
 
 pos, st, acc = frame(pos_rows), frame(st_rows), frame(acc_rows)
@@ -99,6 +101,9 @@ DRIVER_TRIGGERS = {"DRIVER_1_WORKING_STATE_CHANGED", "DRIVER_2_WORKING_STATE_CHA
                    "DRIVING_WITHOUT_BEING_LOGGEDIN", "DTJ_ACTIVITY"}
 for df in (pos, st):
     df.loc[df.trigger.isin(DRIVER_TRIGGERS), "trigger"] = "OTHER"
+# recoding driver triggers can make rows identical; keep one of each
+pos = pos.drop_duplicates().reset_index(drop=True)
+st = st.drop_duplicates().reset_index(drop=True)
 pos.drop(columns=["ts"]).to_parquet(f"{PRIVATE}/positions_unblurred.parquet")  # for QA only; never publish
 acc = acc.drop_duplicates(["truck_id", "timestamp_utc"])
 frozen = pd.Series(False, index=st.index)
@@ -167,6 +172,15 @@ stops["lat"] = [round(DEPOT[0], 5) if t == "depot" else round(c[0], 5) for t, c 
 stops["lon"] = [round(DEPOT[1], 5) if t == "depot" else round(c[1], 5) for t, c in zip(stops.location_type, cent)]
 stops.loc[stops.location_type == "depot", "h3_r7"] = None
 
+# ---------- charger sessions (Voltempo DepotCharge 'Energy intervals' export, one site) ----------
+VX = f"{RAW}/" + CFG["charger"]["intervals_file"]
+REGMAP = {t["charger_registration"]: t["truck_id"] for t in CFG["trucks"]}
+vs = pd.read_excel(VX, "Sessions", header=9)
+vs["start_utc"] = pd.to_datetime(vs["Started (UTC)"]).dt.tz_localize("UTC")
+vs["end_utc"] = pd.to_datetime(vs["Ended (UTC)"]).dt.tz_localize("UTC")
+vs["truck_id"] = vs.Registration.map(REGMAP)
+vs = vs[vs.truck_id.notna() & (vs.start_utc >= START) & (vs.start_utc < END)].sort_values(["truck_id", "start_utc"]).reset_index(drop=True)
+
 # ---------- charging sessions ----------
 st["charging"] = st.charging_status.isin(["CHARGING_DC", "CHARGING_AC"])
 sess = []
@@ -184,6 +198,19 @@ for tid, g in st.groupby("truck_id"):
         if cur and not r.charging and (r.ts - cur["last"]).total_seconds() > 1800:
             sess.append(cur); cur = None
     if cur: sess.append(cur)
+
+# A truck that reports only about hourly while charging (Truck B) gets one plug-in cut into pieces by the
+# 30-minute gap rule. Where the depot chargers show a single plug-in covering consecutive pieces, join them.
+def plug_for(s):
+    m = vs[(vs.truck_id == s["truck_id"]) & (vs.start_utc <= s["last"] + pd.Timedelta(minutes=10)) & (vs.end_utc >= s["start"] - pd.Timedelta(minutes=10))]
+    return set(m.index)
+joined = []
+for s in sorted(sess, key=lambda x: (x["truck_id"], x["start"])):
+    if joined and joined[-1]["truck_id"] == s["truck_id"] and (plug_for(joined[-1]) & plug_for(s)):
+        j = joined[-1]; j["last"] = s["last"]; j["kws"] += s["kws"]; j["socs"] += s["socs"]
+    else:
+        joined.append(s)
+sess = joined
 
 def soc_at(tid, t, before=True):
     g = st[(st.truck_id == tid) & st.soc_pct.notna()]
@@ -218,7 +245,7 @@ for k, s in enumerate(sess):
                     location_type=lt, charging_mode=s["mode"].replace("CHARGING_", ""),
                     soc_start_pct=soc0, soc_end_pct=soc1,
                     peak_power_kw=max(s["kws"]) if s["kws"] else None,
-                    mean_power_kw=round(sum(x for x in s["kws"] if x > 0) / max(1, len([x for x in s["kws"] if x > 0])), 1) if s["kws"] else None,
+                    mean_power_kw=round(sum(x for x in s["kws"] if x > 0) / len([x for x in s["kws"] if x > 0]), 1) if any(x > 0 for x in s["kws"]) else None,
                     energy_received_kwh=e,
                     energy_source="vehicle_counter" if e is not None else None))
 ses = pd.DataFrame(ses)
@@ -249,29 +276,7 @@ stops = stops.sort_values(["truck_id", "arrive_utc"]).reset_index(drop=True)
 stops.insert(0, "stop_id", [f"{t}-S{i+1:04d}" for i, t in enumerate(stops.truck_id)])
 stops["stop_id"] = [f"{t}-S{n:04d}" for t, n in zip(stops.truck_id, stops.groupby("truck_id").cumcount() + 1)]
 
-# ---------- tariff ----------
-TARIFF = CFG["tariff"]
-def rate(ts):
-    return TARIFF["night_p"] if TARIFF["night_start"] <= ts.hour < TARIFF["night_end"] else TARIFF["day_p"]
-ses["tariff_band"] = ["night" if rate(t) == TARIFF["night_p"] else "day" for t in ses.start_utc]
-def split_cost(e, t0, t1):
-    mins = pd.date_range(t0, t1, freq="1min")
-    if len(mins) == 0: return round(e * rate(t0) / 100, 2), 1.0
-    night = sum(1 for m in mins if rate(m) == TARIFF["night_p"]) / len(mins)
-    return round(e * (night * TARIFF["night_p"] + (1 - night) * TARIFF["day_p"]) / 100, 2), round(night, 2)
-cs = [split_cost(e, a, b) if (l == "depot" and pd.notna(e)) else (None, None) for e, a, b, l in zip(ses.energy_received_kwh, ses.start_utc, ses.end_utc, ses.location_type)]
-ses["night_share"] = [c[1] for c in cs]
-ses["est_energy_cost_gbp"] = [c[0] for c in cs]
-ses = ses.drop(columns=["tariff_band"])
-
-# ---------- charger-side data (Voltempo DepotCharge 'Energy intervals' export, one site) ----------
-VX = f"{RAW}/" + CFG["charger"]["intervals_file"]
-REGMAP = {t["charger_registration"]: t["truck_id"] for t in CFG["trucks"]}
-vs = pd.read_excel(VX, "Sessions", header=9)
-vs["start_utc"] = pd.to_datetime(vs["Started (UTC)"]).dt.tz_localize("UTC")
-vs["end_utc"] = pd.to_datetime(vs["Ended (UTC)"]).dt.tz_localize("UTC")
-vs["truck_id"] = vs.Registration.map(REGMAP)
-vs = vs[vs.truck_id.notna() & (vs.start_utc >= START) & (vs.start_utc < END)].sort_values(["truck_id", "start_utc"]).reset_index(drop=True)
+# ---------- charger-side data ----------
 vs["charger_session_id"] = [f"{t}-V{n:03d}" for t, n in zip(vs.truck_id, vs.groupby("truck_id").cumcount() + 1)]
 vs["plugged_min"] = ((vs.end_utc - vs.start_utc).dt.total_seconds() / 60).round(1)
 vs["energy"] = pd.to_numeric(vs["CDR energy (kWh)"], errors="coerce")
@@ -301,6 +306,42 @@ d2["avg_power_kw"] = (d2.energy_kwh / ((d2.iend - d2.istart).dt.total_seconds() 
 chg_int = d2[d2.energy_kwh > 0][["charger_session_id", "truck_id", "istart", "iend", "energy_kwh", "avg_power_kw", "band"]].rename(
     columns={"istart": "interval_start_utc", "iend": "interval_end_utc", "band": "tariff_band"})
 chg_int["energy_kwh"] = chg_int.energy_kwh.round(3)
+
+# ---------- tariff and costs ----------
+# Costs are priced by when the energy actually flowed (30-minute charger intervals), not by time plugged in.
+TARIFF = CFG["tariff"]
+def is_night(ts):
+    return TARIFF["night_start"] <= ts.hour < TARIFF["night_end"]
+chg_int["tariff_band"] = ["night" if is_night(t) else "day" for t in chg_int.interval_start_utc]
+ci_night = chg_int.tariff_band.eq("night")
+def band_cost(df, night_p, day_p):
+    n = df[df.tariff_band == "night"].energy_kwh.sum(); d = df[df.tariff_band == "day"].energy_kwh.sum()
+    return (n * night_p + d * day_p) / 100, (n / (n + d) if n + d > 0 else None)
+by_cs = {k: g for k, g in chg_int.groupby("charger_session_id")}
+chg["night_energy_share"] = [round(band_cost(by_cs[c], 1, 1)[1], 3) if c in by_cs else None for c in chg.charger_session_id]
+chg["interval_cost_gbp"] = [round(band_cost(by_cs[c], TARIFF["charger_night_p"], TARIFF["charger_day_p"])[0], 2) if c in by_cs else 0.0 for c in chg.charger_session_id]
+
+def time_split(t0, t1):
+    mins = pd.date_range(t0, t1, freq="1min")
+    return (sum(1 for m in mins if is_night(m)) / len(mins)) if len(mins) else (1.0 if is_night(t0) else 0.0)
+shares, costs, basis = [], [], []
+for r in ses.itertuples():
+    if r.location_type != "depot" or pd.isna(r.energy_received_kwh):
+        shares.append(None); costs.append(None); basis.append(None); continue
+    m = chg_int[(chg_int.truck_id == r.truck_id) & (chg_int.interval_end_utc > r.start_utc - pd.Timedelta(minutes=10))
+                & (chg_int.interval_start_utc < r.end_utc + pd.Timedelta(minutes=40))]
+    if m.energy_kwh.sum() > 0:
+        sh = m[m.tariff_band == "night"].energy_kwh.sum() / m.energy_kwh.sum(); basis.append("charger_intervals")
+    else:
+        sh = time_split(r.start_utc, r.end_utc); basis.append("plugged_time")
+    shares.append(round(sh, 2))
+    costs.append(round(r.energy_received_kwh * (sh * TARIFF["night_p"] + (1 - sh) * TARIFF["day_p"]) / 100, 2))
+ses["night_share"] = shares; ses["est_energy_cost_gbp"] = costs; ses["cost_basis"] = basis
+
+# a depot stop counts as charged if the truck or the depot charger saw charging during it
+stops["charged_here"] = [bool(((ses.truck_id == r.truck_id) & (ses.start_utc <= r.depart_utc) & (ses.end_utc >= r.arrive_utc)).any()
+                              or ((chg.truck_id == r.truck_id) & (chg.start_utc <= r.depart_utc) & (chg.end_utc >= r.arrive_utc)).any())
+                         for r in stops.itertuples()]
 
 sm = pd.read_excel(VX, "Interval summary", header=9).dropna(subset=["Interval start (UTC)"])
 sm["istart"] = pd.to_datetime(sm["Interval start (UTC)"]).dt.tz_localize("UTC")
@@ -338,6 +379,8 @@ for tid in ["A", "B"]:
         sd = ses[(ses.truck_id == tid) & (ses.start_utc >= d) & (ses.start_utc < d1)]
         sp = stops[(stops.truck_id == tid) & (stops.arrive_utc >= d) & (stops.arrive_utc < d1)]
         cd = chg[(chg.truck_id == tid) & (chg.start_utc >= d) & (chg.start_utc < d1)]
+        ci = chg_int[(chg_int.truck_id == tid) & (chg_int.interval_start_utc >= d) & (chg_int.interval_start_utc < d1)]
+        sig_ok = not (tid in SIGNALS_OK_FROM and d1 <= SIGNALS_OK_FROM[tid])
         tq = q[rev[tid]]["trips"].get(key); oq = q[rev[tid]]["orders"].get(key)
         temps = s.ambient_temp_c.dropna()
         daily.append(dict(
@@ -347,11 +390,11 @@ for tid in ["A", "B"]:
             soc_min_pct=s.soc_pct.min() if s.soc_pct.notna().any() else None,
             soc_max_pct=s.soc_pct.max() if s.soc_pct.notna().any() else None,
             away_stops=int((sp.location_type == "away").sum()),
-            charging_sessions=len(sd), charging_sessions_away=int((sd.location_type == "away").sum()),
-            energy_charged_kwh=round(sd.energy_received_kwh.sum(), 1) if len(sd) else 0.0,
-            charger_energy_delivered_kwh=round(cd.energy_delivered_kwh.sum(), 1),
+            charging_sessions=len(sd) if sig_ok else None, charging_sessions_away=int((sd.location_type == "away").sum()) if sig_ok else None,
+            energy_charged_kwh=(round(sd.energy_received_kwh.sum(min_count=1), 1) if len(sd) else 0.0) if sig_ok else None,
+            charger_energy_delivered_kwh=round(ci.energy_kwh.sum(), 1),
             charger_sessions=int((cd.energy_delivered_kwh > 0).sum()),
-            est_depot_energy_cost_gbp=round(sd.est_energy_cost_gbp.sum(), 2) if len(sd) else 0.0,
+            depot_energy_cost_gbp=round(band_cost(ci, TARIFF["night_p"], TARIFF["day_p"])[0], 2),
             trailer_coupled_share=round((s.axle_rear_kg.dropna() > 5500).mean(), 2) if tid == "A" and s.axle_rear_kg.notna().any() else None,
             ambient_temp_mean_c=round(temps.mean(), 1) if len(temps) else None,
             ambient_temp_min_c=temps.min() if len(temps) else None,
@@ -383,6 +426,8 @@ for i, r in daily.iterrows():
             e = round(soc_used(r.truck_id, d, d + pd.Timedelta(days=1)) * kwh_per_pt[r.truck_id], 1)
             daily.at[i, "energy_used_kwh"] = e; daily.at[i, "energy_source"] = "soc_estimate"
             daily.at[i, "kwh_per_km"] = round(e / r.distance_km, 3) if r.distance_km > 20 else None
+        else:
+            daily.at[i, "energy_source"] = "not_available"
 
 # ---------- write ----------
 def iso(df, cols):
@@ -397,6 +442,8 @@ st_out = st.drop(columns=["ts", "charging"])[["truck_id", "timestamp_utc", "trig
                                              "soc_pct", "range_km", "charging_status", "charging_power_kw", "charge_target_pct",
                                              "axle_front_kg", "axle_rear_kg", "trailer_weight_kg", "ambient_temp_c", "battery_preconditioning"]]
 acc_out = acc.drop(columns=["ts"])
+_ecols = [c for c in acc_out.columns if c.endswith("_kwh") or c == "motor_hours"]
+acc_out.loc[~acc_out.counter_reliable, _ecols] = None
 stops_out = iso(stops, ["arrive_utc", "depart_utc"])[["stop_id", "truck_id", "arrive_utc", "depart_utc", "dwell_min", "location_type", "h3_r7", "lat", "lon",
                                                        "soc_arrive_pct", "soc_depart_pct", "charged_here"]]
 ses_out = iso(ses, ["start_utc", "end_utc"])
@@ -417,7 +464,10 @@ tables = dict(charger_sessions=iso(chg, ["start_utc", "end_utc"]), charger_inter
               charging_sessions=ses_out, daily_summary=daily, tariff=tariff)
 for name, df in tables.items():
     df.to_csv(f"{DATA}/{name}.csv", index=False)
-    df.to_parquet(f"{DATA}/{name}.parquet", index=False)
+    pq = df.copy()
+    for c in [c for c in pq.columns if c.endswith("_utc")]:
+        pq[c] = pd.to_datetime(pq[c], utc=True)
+    pq.to_parquet(f"{DATA}/{name}.parquet", index=False)
     print(f"{name}: {len(df)} rows")
 
 # ---------- web JSON (for the site build) ----------

@@ -1,13 +1,14 @@
 cff-version: 1.2.0
-message: "If you use this dataset, please cite it as below."
-title: "TwentyForty Open eHGV Dataset, v1: two battery-electric trucks, 23 November to 4 December 2026"
+message: "If you use this dataset, please cite it as below: TwentyForty (2026). TwentyForty Open eHGV Dataset, v1.1. Operator partner: Welch Group. CC BY 4.0."
+title: "TwentyForty Open eHGV Dataset"
 type: dataset
 authors:
   - name: "TwentyForty"
-version: "1.0"
-date-released: "2026-12-05"
+version: "1.1"
+date-released: "2026-12-06"
 license: CC-BY-4.0
-url: "https://twentyforty.uk"
+url: "https://github.com/jamiesands/open-ehgv-dataset"
+repository-code: "https://github.com/jamiesands/open-ehgv-dataset"
 keywords:
   - electric truck
   - eHGV

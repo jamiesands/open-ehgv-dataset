@@ -2,7 +2,7 @@ Data and documentation (data/, web/, *.md, CITATION.cff)
 Copyright (c) 2026 TwentyForty
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)
 https://creativecommons.org/licenses/by/4.0/
-Suggested credit: "Data: TwentyForty Open eHGV Dataset v1 (CC BY 4.0). Operator partner: Welch Group."
+Credit line: "TwentyForty (2026). TwentyForty Open eHGV Dataset, v1.1. Operator partner: Welch Group. CC BY 4.0."
 
 Code (pipeline/)
 MIT License

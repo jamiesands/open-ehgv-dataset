@@ -1117,7 +1117,7 @@
   "lon": 0.16107,
   "soc_arrive_pct": null,
   "soc_depart_pct": null,
-  "charged_here": false
+  "charged_here": true
  },
  {
   "stop_id": "B-S0021",
@@ -1425,7 +1425,7 @@
   "lon": 0.16107,
   "soc_arrive_pct": null,
   "soc_depart_pct": null,
-  "charged_here": false
+  "charged_here": true
  },
  {
   "stop_id": "B-S0043",
@@ -1635,7 +1635,7 @@
   "lon": 0.16107,
   "soc_arrive_pct": null,
   "soc_depart_pct": null,
-  "charged_here": false
+  "charged_here": true
  },
  {
   "stop_id": "B-S0058",
@@ -1859,7 +1859,7 @@
   "lon": 0.16107,
   "soc_arrive_pct": null,
   "soc_depart_pct": null,
-  "charged_here": false
+  "charged_here": true
  },
  {
   "stop_id": "B-S0074",
@@ -1915,7 +1915,7 @@
   "lon": 0.16107,
   "soc_arrive_pct": null,
   "soc_depart_pct": null,
-  "charged_here": false
+  "charged_here": true
  },
  {
   "stop_id": "B-S0078",
@@ -2181,7 +2181,7 @@
   "lon": 0.16107,
   "soc_arrive_pct": null,
   "soc_depart_pct": null,
-  "charged_here": false
+  "charged_here": true
  },
  {
   "stop_id": "B-S0097",
@@ -2391,7 +2391,7 @@
   "lon": 0.16107,
   "soc_arrive_pct": null,
   "soc_depart_pct": null,
-  "charged_here": false
+  "charged_here": true
  },
  {
   "stop_id": "B-S0112",
@@ -2503,7 +2503,7 @@
   "lon": 0.16107,
   "soc_arrive_pct": null,
   "soc_depart_pct": null,
-  "charged_here": false
+  "charged_here": true
  },
  {
   "stop_id": "B-S0120",
@@ -2671,7 +2671,7 @@
   "lon": 0.16107,
   "soc_arrive_pct": null,
   "soc_depart_pct": 92.0,
-  "charged_here": false
+  "charged_here": true
  },
  {
   "stop_id": "B-S0132",

@@ -46,7 +46,25 @@ cols=set(st.columns)|set(pos.columns)|set(acc.columns)
 bad=[c for c in cols if "driver" in c.lower() or c.lower()=="vin"]
 trig=set(pos.trigger)|set(st.trigger); bad+= [t for t in trig if "DRIVER" in t or "DTJ" in t]
 out.append(f"## Privacy\n- Driver or VIN columns present: {bad or 'none'}\n- Positions published exact on road: {len(exact)} of {len(pos)}; snapped to H3 cell centres near away stops: {(pos.location_precision=='h3_r7_centre').sum()}\n- Away stops published as cell centres only: {len(away)}")
+# 6 charger-metered vs truck-received energy, per truck session
+cs=pd.read_csv(D+"charger_sessions.csv"); ci=pd.read_csv(D+"charger_intervals.csv")
+r=[]
+for row in ses.dropna(subset=["energy_received_kwh"]).itertuples():
+    e=cs[cs.matched_vehicle_sessions.fillna("").str.split(";").apply(lambda l: row.session_id in l)].energy_delivered_kwh.sum()
+    if e>0: r.append((row.session_id,row.duration_min,round(e,1),row.energy_received_kwh,(e/row.energy_received_kwh-1)*100))
+r=pd.DataFrame(r,columns=["session_id","truck_session_min","charger_kwh","truck_kwh","charger_over_truck_pct"])
+med=r.charger_over_truck_pct.median(); r["charger_over_truck_pct"]=r.charger_over_truck_pct.round(1)
+out.append(f"## Charger-metered vs truck-received energy\nMedian difference: {med:.2f}%\n\n"+r.to_markdown(index=False))
+# 7 charger cost as reported vs priced by when the energy flowed
+c=cs[cs.energy_delivered_kwh>0][["charger_session_id","plugged_min","smart_charging","energy_delivered_kwh","night_energy_share","charger_reported_cost_gbp","interval_cost_gbp"]].copy()
+c["diff_gbp"]=(c.charger_reported_cost_gbp-c.interval_cost_gbp).round(2)
+out.append(f"## Charger cost: as reported vs priced by when energy flowed\nTotal reported £{c.charger_reported_cost_gbp.sum():.2f}, priced by interval £{c.interval_cost_gbp.sum():.2f}. Sessions differing by more than £1:\n\n"+c[c.diff_gbp.abs()>1].to_markdown(index=False))
+# 8 interval sums match session totals
+chk=ci.groupby("charger_session_id").energy_kwh.sum().reindex(cs.charger_session_id).fillna(0).values-cs.energy_delivered_kwh.values
+out.append(f"## Interval energy adds up to session energy\nLargest difference: {abs(chk).max():.3f} kWh")
+# 9 duplicates
+out.append(f"## Duplicates\n- Exact duplicate rows: positions {pos.duplicated().sum()}, vehicle_status {st.duplicated().sum()}\n- Rows sharing a truck and timestamp with another row (different trigger, kept): positions {pos.duplicated(['truck_id','timestamp_utc']).sum()}, vehicle_status {st.duplicated(['truck_id','timestamp_utc']).sum()}")
 # minimum distance from any exact point to any raw away stop: re-derive from raw is done in build; here check exact points vs published cell centres
-out.append("## Row counts\n"+"\n".join(f"- {n}: {len(t)}" for n,t in [("positions",pos),("vehicle_status",st),("energy_counters",acc),("stops",stops),("charging_sessions",ses),("daily_summary",d)]))
-open(os.path.join(OUT,"QA.md"),"w").write("# QA checks, v1 build\n\nRun on the published files after anonymisation.\n\n"+"\n\n".join(out)+"\n")
+out.append("## Row counts\n"+"\n".join(f"- {n}: {len(t)}" for n,t in [("positions",pos),("vehicle_status",st),("energy_counters",acc),("stops",stops),("charging_sessions",ses),("charger_sessions",cs),("charger_intervals",ci),("daily_summary",d)]))
+open(os.path.join(OUT,"QA.md"),"w").write("# QA checks, v1.1 build\n\nRun on the published files after anonymisation.\n\n"+"\n\n".join(out)+"\n")
 print("\n\n".join(out))

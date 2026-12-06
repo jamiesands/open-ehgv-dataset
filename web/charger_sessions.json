@@ -10,7 +10,9 @@
   "start_soc_pct": null,
   "energy_delivered_kwh": 0.0,
   "charger_reported_cost_gbp": 0.0,
-  "matched_vehicle_sessions": null
+  "matched_vehicle_sessions": null,
+  "night_energy_share": null,
+  "interval_cost_gbp": 0.0
  },
  {
   "charger_session_id": "A-V002",
@@ -23,7 +25,9 @@
   "start_soc_pct": 85.0,
   "energy_delivered_kwh": 0.0,
   "charger_reported_cost_gbp": 0.0,
-  "matched_vehicle_sessions": "A-C001"
+  "matched_vehicle_sessions": "A-C001",
+  "night_energy_share": null,
+  "interval_cost_gbp": 0.0
  },
  {
   "charger_session_id": "A-V003",
@@ -36,7 +40,9 @@
   "start_soc_pct": 84.0,
   "energy_delivered_kwh": 65.524,
   "charger_reported_cost_gbp": 11.24,
-  "matched_vehicle_sessions": "A-C001"
+  "matched_vehicle_sessions": "A-C001",
+  "night_energy_share": 1.0,
+  "interval_cost_gbp": 11.11
  },
  {
   "charger_session_id": "A-V004",
@@ -49,7 +55,9 @@
   "start_soc_pct": 39.0,
   "energy_delivered_kwh": 70.22,
   "charger_reported_cost_gbp": 16.76,
-  "matched_vehicle_sessions": "A-C002"
+  "matched_vehicle_sessions": "A-C002",
+  "night_energy_share": 0.0,
+  "interval_cost_gbp": 16.76
  },
  {
   "charger_session_id": "A-V005",
@@ -62,7 +70,9 @@
   "start_soc_pct": 19.0,
   "energy_delivered_kwh": 16.74,
   "charger_reported_cost_gbp": 4.0,
-  "matched_vehicle_sessions": "A-C003"
+  "matched_vehicle_sessions": "A-C003",
+  "night_energy_share": 0.0,
+  "interval_cost_gbp": 4.0
  },
  {
   "charger_session_id": "A-V006",
@@ -75,7 +85,9 @@
   "start_soc_pct": 21.0,
   "energy_delivered_kwh": 0.0,
   "charger_reported_cost_gbp": 0.0,
-  "matched_vehicle_sessions": "A-C004"
+  "matched_vehicle_sessions": "A-C004",
+  "night_energy_share": null,
+  "interval_cost_gbp": 0.0
  },
  {
   "charger_session_id": "A-V007",
@@ -88,7 +100,9 @@
   "start_soc_pct": 21.0,
   "energy_delivered_kwh": 161.616,
   "charger_reported_cost_gbp": 27.41,
-  "matched_vehicle_sessions": "A-C004"
+  "matched_vehicle_sessions": "A-C004",
+  "night_energy_share": 1.0,
+  "interval_cost_gbp": 27.41
  },
  {
   "charger_session_id": "A-V008",
@@ -101,7 +115,9 @@
   "start_soc_pct": 63.0,
   "energy_delivered_kwh": 139.064,
   "charger_reported_cost_gbp": 23.59,
-  "matched_vehicle_sessions": "A-C004"
+  "matched_vehicle_sessions": "A-C004",
+  "night_energy_share": 1.0,
+  "interval_cost_gbp": 23.59
  },
  {
   "charger_session_id": "A-V009",
@@ -114,7 +130,9 @@
   "start_soc_pct": 25.0,
   "energy_delivered_kwh": 58.285,
   "charger_reported_cost_gbp": 13.91,
-  "matched_vehicle_sessions": "A-C005"
+  "matched_vehicle_sessions": "A-C005",
+  "night_energy_share": 0.0,
+  "interval_cost_gbp": 13.91
  },
  {
   "charger_session_id": "A-V010",
@@ -127,7 +145,9 @@
   "start_soc_pct": 38.0,
   "energy_delivered_kwh": 226.216,
   "charger_reported_cost_gbp": 43.53,
-  "matched_vehicle_sessions": "A-C006"
+  "matched_vehicle_sessions": "A-C006",
+  "night_energy_share": 1.0,
+  "interval_cost_gbp": 38.37
  },
  {
   "charger_session_id": "A-V011",
@@ -140,7 +160,9 @@
   "start_soc_pct": 93.0,
   "energy_delivered_kwh": 47.194,
   "charger_reported_cost_gbp": 10.2,
-  "matched_vehicle_sessions": "A-C007"
+  "matched_vehicle_sessions": "A-C007",
+  "night_energy_share": 0.301,
+  "interval_cost_gbp": 10.28
  },
  {
   "charger_session_id": "A-V012",
@@ -153,7 +175,9 @@
   "start_soc_pct": 37.0,
   "energy_delivered_kwh": 227.776,
   "charger_reported_cost_gbp": 48.71,
-  "matched_vehicle_sessions": "A-C008"
+  "matched_vehicle_sessions": "A-C008",
+  "night_energy_share": 0.016,
+  "interval_cost_gbp": 54.11
  },
  {
   "charger_session_id": "A-V013",
@@ -166,7 +190,9 @@
   "start_soc_pct": 58.0,
   "energy_delivered_kwh": 157.536,
   "charger_reported_cost_gbp": 32.68,
-  "matched_vehicle_sessions": "A-C009"
+  "matched_vehicle_sessions": "A-C009",
+  "night_energy_share": 0.043,
+  "interval_cost_gbp": 37.14
  },
  {
   "charger_session_id": "A-V014",
@@ -179,7 +205,9 @@
   "start_soc_pct": 50.0,
   "energy_delivered_kwh": 55.719,
   "charger_reported_cost_gbp": 13.3,
-  "matched_vehicle_sessions": "A-C010"
+  "matched_vehicle_sessions": "A-C010",
+  "night_energy_share": 0.0,
+  "interval_cost_gbp": 13.3
  },
  {
   "charger_session_id": "A-V015",
@@ -192,7 +220,9 @@
   "start_soc_pct": 41.0,
   "energy_delivered_kwh": 217.446,
   "charger_reported_cost_gbp": 46.65,
-  "matched_vehicle_sessions": "A-C011"
+  "matched_vehicle_sessions": "A-C011",
+  "night_energy_share": 0.875,
+  "interval_cost_gbp": 38.76
  },
  {
   "charger_session_id": "A-V016",
@@ -205,7 +235,9 @@
   "start_soc_pct": 96.0,
   "energy_delivered_kwh": 21.122,
   "charger_reported_cost_gbp": 3.63,
-  "matched_vehicle_sessions": "A-C012"
+  "matched_vehicle_sessions": "A-C012",
+  "night_energy_share": 0.956,
+  "interval_cost_gbp": 3.65
  },
  {
   "charger_session_id": "A-V017",
@@ -218,7 +250,9 @@
   "start_soc_pct": 97.0,
   "energy_delivered_kwh": 0.294,
   "charger_reported_cost_gbp": 0.07,
-  "matched_vehicle_sessions": "A-C012"
+  "matched_vehicle_sessions": "A-C012",
+  "night_energy_share": 0.0,
+  "interval_cost_gbp": 0.07
  },
  {
   "charger_session_id": "A-V018",
@@ -231,7 +265,9 @@
   "start_soc_pct": 50.0,
   "energy_delivered_kwh": 118.197,
   "charger_reported_cost_gbp": 28.21,
-  "matched_vehicle_sessions": "A-C013"
+  "matched_vehicle_sessions": "A-C013",
+  "night_energy_share": 0.0,
+  "interval_cost_gbp": 28.21
  },
  {
   "charger_session_id": "A-V019",
@@ -244,7 +280,9 @@
   "start_soc_pct": 39.0,
   "energy_delivered_kwh": 0.0,
   "charger_reported_cost_gbp": 0.0,
-  "matched_vehicle_sessions": "A-C014"
+  "matched_vehicle_sessions": "A-C014",
+  "night_energy_share": null,
+  "interval_cost_gbp": 0.0
  },
  {
   "charger_session_id": "A-V020",
@@ -257,7 +295,9 @@
   "start_soc_pct": 39.0,
   "energy_delivered_kwh": 226.692,
   "charger_reported_cost_gbp": 50.38,
-  "matched_vehicle_sessions": "A-C014"
+  "matched_vehicle_sessions": "A-C014",
+  "night_energy_share": 0.866,
+  "interval_cost_gbp": 40.55
  },
  {
   "charger_session_id": "B-V001",
@@ -270,7 +310,9 @@
   "start_soc_pct": null,
   "energy_delivered_kwh": 0.0,
   "charger_reported_cost_gbp": 0.0,
-  "matched_vehicle_sessions": null
+  "matched_vehicle_sessions": null,
+  "night_energy_share": null,
+  "interval_cost_gbp": 0.0
  },
  {
   "charger_session_id": "B-V002",
@@ -283,7 +325,9 @@
   "start_soc_pct": 17.0,
   "energy_delivered_kwh": 169.481,
   "charger_reported_cost_gbp": 30.31,
-  "matched_vehicle_sessions": null
+  "matched_vehicle_sessions": null,
+  "night_energy_share": 0.974,
+  "interval_cost_gbp": 29.04
  },
  {
   "charger_session_id": "B-V003",
@@ -296,7 +340,9 @@
   "start_soc_pct": null,
   "energy_delivered_kwh": 0.0,
   "charger_reported_cost_gbp": 0.0,
-  "matched_vehicle_sessions": null
+  "matched_vehicle_sessions": null,
+  "night_energy_share": null,
+  "interval_cost_gbp": 0.0
  },
  {
   "charger_session_id": "B-V004",
@@ -309,7 +355,9 @@
   "start_soc_pct": 4.0,
   "energy_delivered_kwh": 194.755,
   "charger_reported_cost_gbp": 36.36,
-  "matched_vehicle_sessions": null
+  "matched_vehicle_sessions": null,
+  "night_energy_share": 0.997,
+  "interval_cost_gbp": 33.07
  },
  {
   "charger_session_id": "B-V005",
@@ -322,7 +370,9 @@
   "start_soc_pct": 11.0,
   "energy_delivered_kwh": 184.513,
   "charger_reported_cost_gbp": 38.01,
-  "matched_vehicle_sessions": null
+  "matched_vehicle_sessions": null,
+  "night_energy_share": 0.67,
+  "interval_cost_gbp": 35.5
  },
  {
   "charger_session_id": "B-V006",
@@ -335,7 +385,9 @@
   "start_soc_pct": 35.0,
   "energy_delivered_kwh": 50.528,
   "charger_reported_cost_gbp": 12.06,
-  "matched_vehicle_sessions": null
+  "matched_vehicle_sessions": null,
+  "night_energy_share": 0.0,
+  "interval_cost_gbp": 12.06
  },
  {
   "charger_session_id": "B-V007",
@@ -348,7 +400,9 @@
   "start_soc_pct": null,
   "energy_delivered_kwh": 0.0,
   "charger_reported_cost_gbp": 0.0,
-  "matched_vehicle_sessions": null
+  "matched_vehicle_sessions": null,
+  "night_energy_share": null,
+  "interval_cost_gbp": 0.0
  },
  {
   "charger_session_id": "B-V008",
@@ -361,7 +415,9 @@
   "start_soc_pct": 11.0,
   "energy_delivered_kwh": 183.71,
   "charger_reported_cost_gbp": 32.16,
-  "matched_vehicle_sessions": null
+  "matched_vehicle_sessions": null,
+  "night_energy_share": 1.0,
+  "interval_cost_gbp": 31.16
  },
  {
   "charger_session_id": "B-V009",
@@ -374,7 +430,9 @@
   "start_soc_pct": 14.0,
   "energy_delivered_kwh": 183.247,
   "charger_reported_cost_gbp": 38.21,
-  "matched_vehicle_sessions": null
+  "matched_vehicle_sessions": null,
+  "night_energy_share": 1.0,
+  "interval_cost_gbp": 31.08
  },
  {
   "charger_session_id": "B-V010",
@@ -387,7 +445,9 @@
   "start_soc_pct": 6.0,
   "energy_delivered_kwh": 195.593,
   "charger_reported_cost_gbp": 40.14,
-  "matched_vehicle_sessions": null
+  "matched_vehicle_sessions": null,
+  "night_energy_share": 0.709,
+  "interval_cost_gbp": 37.1
  },
  {
   "charger_session_id": "B-V011",
@@ -400,7 +460,9 @@
   "start_soc_pct": 45.0,
   "energy_delivered_kwh": 59.143,
   "charger_reported_cost_gbp": 14.12,
-  "matched_vehicle_sessions": null
+  "matched_vehicle_sessions": null,
+  "night_energy_share": 0.0,
+  "interval_cost_gbp": 14.12
  },
  {
   "charger_session_id": "B-V012",
@@ -413,7 +475,9 @@
   "start_soc_pct": 20.0,
   "energy_delivered_kwh": 166.427,
   "charger_reported_cost_gbp": 34.82,
-  "matched_vehicle_sessions": null
+  "matched_vehicle_sessions": null,
+  "night_energy_share": 0.796,
+  "interval_cost_gbp": 30.57
  },
  {
   "charger_session_id": "B-V013",
@@ -426,7 +490,9 @@
   "start_soc_pct": 63.0,
   "energy_delivered_kwh": 78.357,
   "charger_reported_cost_gbp": 18.7,
-  "matched_vehicle_sessions": "B-C001"
+  "matched_vehicle_sessions": "B-C001",
+  "night_energy_share": 0.0,
+  "interval_cost_gbp": 18.7
  },
  {
   "charger_session_id": "B-V014",
@@ -439,7 +505,9 @@
   "start_soc_pct": 39.0,
   "energy_delivered_kwh": 5.64,
   "charger_reported_cost_gbp": 1.35,
-  "matched_vehicle_sessions": "B-C002"
+  "matched_vehicle_sessions": "B-C002",
+  "night_energy_share": 0.0,
+  "interval_cost_gbp": 1.35
  },
  {
   "charger_session_id": "B-V015",
@@ -452,7 +520,9 @@
   "start_soc_pct": 38.0,
   "energy_delivered_kwh": 0.0,
   "charger_reported_cost_gbp": 0.0,
-  "matched_vehicle_sessions": null
+  "matched_vehicle_sessions": "B-C003",
+  "night_energy_share": null,
+  "interval_cost_gbp": 0.0
  },
  {
   "charger_session_id": "B-V016",
@@ -465,7 +535,9 @@
   "start_soc_pct": 38.0,
   "energy_delivered_kwh": 124.863,
   "charger_reported_cost_gbp": 21.55,
-  "matched_vehicle_sessions": "B-C003"
+  "matched_vehicle_sessions": "B-C003",
+  "night_energy_share": 1.0,
+  "interval_cost_gbp": 21.18
  },
  {
   "charger_session_id": "B-V017",
@@ -478,6 +550,8 @@
   "start_soc_pct": 54.0,
   "energy_delivered_kwh": 81.696,
   "charger_reported_cost_gbp": 19.5,
-  "matched_vehicle_sessions": "B-C004"
+  "matched_vehicle_sessions": "B-C004",
+  "night_energy_share": 0.0,
+  "interval_cost_gbp": 19.5
  }
 ]
