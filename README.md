@@ -49,7 +49,7 @@ Most electric truck data that's public is either aggregated to the point of bein
 | | Truck A | Truck B |
 |---|---|---|
 | Vehicle | Renault Trucks E-Tech T, 4x2 tractor unit | Renault Trucks D Wide Z.E., rigid |
-| Use | 42-tonne artic: Palletline network trunking plus collection and delivery, curtain-side trailer | Multi-drop pallet collection and delivery, tail-lift work |
+| Use | 42-tonne artic on day work: collection and delivery, some of it pallet network work | Multi-drop collection and delivery, some of it pallet network work |
 | Battery | 540 kWh nameplate | Not stated by the telematics; see below |
 | Days worked (over 5 km) | 7 | 9 |
 | Distance in window | 1,107 km | 1,426 km |
