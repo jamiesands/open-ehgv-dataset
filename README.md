@@ -7,6 +7,7 @@ Published by **TwentyForty**. The trucks are run by **Welch Group**, a TwentyFor
 - **Period:** Monday 23 November to Friday 4 December 2026 (12 days, two working weeks)
 - **Vehicles:** two, Truck A and Truck B
 - **Licence:** data and documentation under Creative Commons Attribution 4.0 (CC BY 4.0), code under MIT. See [How to cite](#how-to-cite) for the credit line.
+- **DOI:** [10.6084/m9.figshare.35234818](https://doi.org/10.6084/m9.figshare.35234818)
 
 ## Start here
 
@@ -150,7 +151,9 @@ The raw extracts, the unblurred trace and the config stay on your machine. Only 
 
 ## How to cite
 
-> TwentyForty (2026). *TwentyForty Open eHGV Dataset, v1.1.* Operator partner: Welch Group. CC BY 4.0. https://github.com/jamiesands/open-ehgv-dataset
+> TwentyForty (2026). *TwentyForty Open eHGV Dataset, v1.1.* Operator partner: Welch Group. CC BY 4.0. https://doi.org/10.6084/m9.figshare.35234818
+
+The DOI points to the archived copy on Figshare. The live repository is https://github.com/jamiesands/open-ehgv-dataset.
 
 `CITATION.cff` holds the same, and GitHub's "Cite this repository" button reads it.
 
